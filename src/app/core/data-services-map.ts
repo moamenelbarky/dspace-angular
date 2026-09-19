@@ -40,6 +40,7 @@ import { COMMUNITY } from './shared/community.resource-type';
 import { CONFIG_PROPERTY } from './shared/config-property.resource-type';
 import { DSPACE_OBJECT } from './shared/dspace-object.resource-type';
 import { DUPLICATE } from './shared/duplicate-data/duplicate.resource-type';
+import { EMAIL_TEMPLATE } from './shared/email-template.resource-type';
 import { FEATURE } from './shared/feature.resource-type';
 import { IDENTIFIERS } from './shared/identifiers-data/identifier-data.resource-type';
 import { ITEM } from './shared/item.resource-type';
@@ -53,6 +54,7 @@ import { SCRIPT } from './shared/scripts/script.resource-type';
 import { SUBMISSION_COAR_NOTIFY_CONFIG } from './shared/section-coar-notify-service.resource-type';
 import { SITE } from './shared/site.resource-type';
 import { SUBSCRIPTION } from './shared/subscription.resource-type';
+import { SYSTEM_CONFIG_VARIABLE } from './shared/system-config-variable.resource-type';
 import { SYSTEMWIDEALERT } from './shared/system-wide-alert.resource-type';
 import { VERSION } from './shared/version.resource-type';
 import { VERSION_HISTORY } from './shared/version-history.resource-type';
@@ -81,6 +83,8 @@ export const LAZY_DATA_SERVICES: LazyDataServicesMap = new Map([
   [BITSTREAM.value, () => import('./data/bitstream-data.service').then(m => m.BitstreamDataService)],
   [SUBMISSION_ACCESSES_TYPE.value, () => import('./config/submission-accesses-config-data.service').then(m => m.SubmissionAccessesConfigDataService)],
   [SYSTEMWIDEALERT.value, () => import('./data/system-wide-alert-data.service').then(m => m.SystemWideAlertDataService)],
+  [EMAIL_TEMPLATE.value, () => import('./data/email-template-data.service').then(m => m.EmailTemplateDataService)],
+  [SYSTEM_CONFIG_VARIABLE.value, () => import('./data/system-config-variable-data.service').then(m => m.SystemConfigVariableDataService)],
   [USAGE_REPORT.value, () => import('./statistics/usage-report-data.service').then(m => m.UsageReportDataService)],
   [ACCESS_STATUS.value, () => import('./data/access-status-data.service').then(m => m.AccessStatusDataService)],
   [COLLECTION.value, () => import('./data/collection-data.service').then(m => m.CollectionDataService)],

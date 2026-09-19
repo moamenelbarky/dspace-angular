@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.email-template-list {
+  min-height: 500px;
+
+  .search-box {
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+  }
+}
+
+.template-list-container {
+  scrollbar-gutter: stable;
+
+  .list-group-item {
+    transition: background-color 0.15s ease-in-out;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--bs-primary, #0d6efd);
+      outline-offset: -2px;
+      z-index: 1;
+    }
+
+    &.active {
+      background-color: var(--bs-primary, #0d6efd);
+      border-color: var(--bs-primary, #0d6efd);
+      color: #fff;
+
+      .text-muted,
+      small {
+        color: rgba(255, 255, 255, 0.85) !important;
+      }
+    }
+  }
+}

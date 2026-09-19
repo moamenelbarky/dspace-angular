@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  height: calc(100vh - 120px);
+  min-height: 600px;
+
+  @media (max-width: 767.98px) {
+    height: auto;
+    min-height: 100vh;
+  }
+}
+
+.admin-email-templates {
+  .sidebar-column {
+    transition: all 0.25s ease-in-out;
+  }
+}

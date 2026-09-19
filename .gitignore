@@ -42,3 +42,10 @@ yarn-error.log
 junit.xml
 
 /src/mirador-viewer/config.local.js
+chromium/
+
+.agents/
+GEMINI.md
+skills-lock.json
+PLAN.md
+PULL_REQUEST.md

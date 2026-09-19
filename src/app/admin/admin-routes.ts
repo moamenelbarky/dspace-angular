@@ -7,6 +7,7 @@ import { AdminEditUserAgreementComponent } from './admin-edit-user-agreement/adm
 import { BatchImportPageComponent } from './admin-import-batch-page/batch-import-page.component';
 import { ThemedMetadataImportPageComponent } from './admin-import-metadata-page/themed-metadata-import-page.component';
 import {
+  EMAIL_TEMPLATES_MODULE_PATH,
   LDN_PATH,
   NOTIFICATIONS_MODULE_PATH,
   NOTIFY_DASHBOARD_MODULE_PATH,
@@ -74,6 +75,13 @@ export const ROUTES: Route[] = [
     resolve: { breadcrumb: i18nBreadcrumbResolver },
     loadChildren: () => import('../system-wide-alert/system-wide-alert-routes').then((m) => m.ROUTES),
     data: { title: 'admin.system-wide-alert.title', breadcrumbKey: 'admin.system-wide-alert' },
+  },
+  {
+    path: EMAIL_TEMPLATES_MODULE_PATH,
+    resolve: { breadcrumb: i18nBreadcrumbResolver },
+    loadComponent: () => import('./admin-email-templates/admin-email-templates.component')
+      .then((m) => m.AdminEmailTemplatesComponent),
+    data: { title: 'admin.email-templates.title', breadcrumbKey: 'admin.email-templates' },
   },
   {
     path: LDN_PATH,

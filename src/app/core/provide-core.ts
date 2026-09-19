@@ -62,6 +62,7 @@ import { Community } from './shared/community.model';
 import { ConfigurationProperty } from './shared/configuration-property.model';
 import { ContentSource } from './shared/content-source.model';
 import { DSpaceObject } from './shared/dspace-object.model';
+import { EmailTemplate } from './shared/email-template.model';
 import { ExternalSource } from './shared/external-source.model';
 import { ExternalSourceEntry } from './shared/external-source-entry.model';
 import { Feature } from './shared/feature.model';
@@ -86,6 +87,7 @@ import { SearchResult } from './shared/search/models/search-result.model';
 import { SearchConfig } from './shared/search/search-filters/search-config.model';
 import { Site } from './shared/site.model';
 import { Subscription } from './shared/subscription.model';
+import { SystemConfigVariable } from './shared/system-config-variable.model';
 import { SystemWideAlert } from './shared/system-wide-alert.model';
 import { TemplateItem } from './shared/template-item.model';
 import { ValueListBrowseDefinition } from './shared/value-list-browse-definition.model';
@@ -210,6 +212,8 @@ export const models =
     SubmissionCoarNotifyModel,
     NotifyRequestsStatus,
     SystemWideAlert,
+    EmailTemplate,
+    SystemConfigVariable,
     AdminNotifyMessage,
     Audit,
     SubmissionAccessModel,

@@ -29,3 +29,9 @@ export function getNotificatioQualityAssuranceRoute() {
 export function getReportsModuleRoute() {
   return new URLCombiner(getAdminModuleRoute(), REPORTS_MODULE_PATH).toString();
 }
+
+export const EMAIL_TEMPLATES_MODULE_PATH = 'email-templates';
+
+export function getEmailTemplatesModuleRoute() {
+  return new URLCombiner(getAdminModuleRoute(), EMAIL_TEMPLATES_MODULE_PATH).toString();
+}

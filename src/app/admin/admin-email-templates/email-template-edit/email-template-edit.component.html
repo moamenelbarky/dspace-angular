@@ -1,0 +1,345 @@
+@if (activeTemplate()) {
+  <div class="email-template-edit card border shadow-sm h-100">
+    <div class="card-header bg-white border-bottom py-3">
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center gap-2"
+      >
+        <div>
+          <h5 class="card-title mb-1 text-primary fw-bold font-monospace">
+            {{ templateName() }}
+          </h5>
+          <span class="badge bg-secondary-subtle text-secondary border">
+            {{ activeTemplate()?.mimetype }}
+          </span>
+        </div>
+
+        <ul
+          class="nav nav-pills card-header-pills"
+          role="tablist"
+          aria-label="Editor modes"
+        >
+          <li class="nav-item" role="presentation">
+            <button
+              type="button"
+              id="editor-tab-write"
+              role="tab"
+              class="nav-link btn-sm"
+              [class.active]="editorMode() === 'write'"
+              [attr.aria-selected]="editorMode() === 'write'"
+              aria-controls="editor-tabpanel-write"
+              (click)="setEditorMode('write')"
+            >
+              <i class="fas fa-edit me-1"></i>
+              {{ "admin.email-templates.editor.mode.write" | translate }}
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              type="button"
+              id="editor-tab-preview"
+              role="tab"
+              class="nav-link btn-sm"
+              [class.active]="editorMode() === 'preview'"
+              [attr.aria-selected]="editorMode() === 'preview'"
+              aria-controls="editor-tabpanel-preview"
+              (click)="setEditorMode('preview')"
+            >
+              <i class="fas fa-eye me-1"></i>
+              {{ "admin.email-templates.editor.mode.preview" | translate }}
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card-body p-4 d-flex flex-column gap-3 overflow-auto">
+      <div class="subject-section">
+        <label
+          class="form-label fw-semibold text-body-secondary small mb-1"
+          for="templateSubject"
+        >
+          {{ "admin.email-templates.editor.subject.label" | translate }}
+        </label>
+        <div class="input-group">
+          <span class="input-group-text bg-light text-muted">
+            <i class="fas fa-heading"></i>
+          </span>
+          <input
+            id="templateSubject"
+            type="text"
+            class="form-control bg-light"
+            [value]="subject()"
+            readonly
+            tabindex="-1"
+            aria-readonly="true"
+          />
+        </div>
+      </div>
+
+      @if (editorMode() === "write") {
+        <div
+          id="editor-tabpanel-write"
+          role="tabpanel"
+          aria-labelledby="editor-tab-write"
+          class="editor-section flex-grow-1 d-flex flex-column"
+        >
+          <div
+            class="editor-toolbar d-flex flex-wrap align-items-center justify-content-between p-2 bg-light border rounded-top border-bottom-0 gap-2"
+          >
+            <div class="d-flex align-items-center gap-2">
+              <div ngbDropdown class="d-inline-block">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                  id="conditionalDropdown"
+                  ngbDropdownToggle
+                  aria-haspopup="true"
+                >
+                  <i class="fas fa-code-branch me-1 text-primary"></i>
+                  {{
+                    "admin.email-templates.editor.toolbar.conditional"
+                      | translate
+                  }}
+                </button>
+                <div
+                  ngbDropdownMenu
+                  aria-labelledby="conditionalDropdown"
+                  class="shadow-sm"
+                >
+                  <button
+                    ngbDropdownItem
+                    type="button"
+                    (click)="promptCondition('if')"
+                  >
+                    <code class="text-primary fw-semibold"
+                      >#if( condition )</code
+                    >
+                  </button>
+                  <button
+                    ngbDropdownItem
+                    type="button"
+                    (click)="promptCondition('elseif')"
+                  >
+                    <code class="text-info fw-semibold"
+                      >#elseif( condition )</code
+                    >
+                  </button>
+                  <button ngbDropdownItem type="button" (click)="insertElse()">
+                    <code class="text-warning fw-semibold">#else</code>
+                  </button>
+                  <button ngbDropdownItem type="button" (click)="insertEnd()">
+                    <code class="text-secondary fw-semibold">#end</code>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-muted small d-flex align-items-center">
+              <i class="fas fa-keyboard me-1 text-primary"></i>
+              <span>{{
+                "admin.email-templates.editor.slash.hint" | translate
+              }}</span>
+            </div>
+          </div>
+
+          @if (showConditionPrompt()) {
+            <div
+              class="bg-light px-3 py-2 border-start border-end border-primary-subtle"
+            >
+              <div class="input-group input-group-sm">
+                <span
+                  class="input-group-text font-monospace bg-white text-primary"
+                >
+                  #{{ activePromptDirective() }}(
+                </span>
+                <input
+                  type="text"
+                  class="form-control font-monospace"
+                  [formControl]="conditionControl"
+                  placeholder="e.g. $params[7] && $params[5]"
+                  (keyup.enter)="confirmCondition()"
+                  (keyup.escape)="cancelCondition()"
+                />
+                <span
+                  class="input-group-text font-monospace bg-white text-primary"
+                  >)</span
+                >
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  (click)="confirmCondition()"
+                >
+                  Insert
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="cancelCondition()"
+                >
+                  Cancel
+                </button>
+              </div>
+              <small class="text-muted mt-1 d-block">
+                Supports VTL logical operators: <code>&&</code>,
+                <code>||</code>, <code>!</code>
+              </small>
+            </div>
+          }
+
+          <div
+            class="editor-wrapper border rounded-bottom p-3 flex-grow-1 bg-white"
+            #editorContainer
+          >
+            <tiptap-editor [editor]="editor"></tiptap-editor>
+          </div>
+        </div>
+      } @else if (editorMode() === "preview") {
+        <div
+          id="editor-tabpanel-preview"
+          role="tabpanel"
+          aria-labelledby="editor-tab-preview"
+          class="preview-section flex-grow-1 border rounded p-4 bg-light overflow-auto"
+        >
+          <div class="email-preview card border-0 shadow-sm p-4 bg-white">
+            <div class="preview-header pb-3 mb-3 border-bottom">
+              <div class="text-muted small">Subject:</div>
+              <div class="fw-bold fs-6">{{ subject() }}</div>
+            </div>
+
+            <div class="preview-body font-monospace lh-lg">
+              @for (block of previewBlocks(); track $index) {
+                @if (block.type === "vtlConditionalBlock") {
+                  <div class="my-2">
+                    <span
+                      class="badge user-select-none px-2 py-1 border"
+                      [class.bg-primary-subtle]="block.attrs?.directive === 'if'"
+                      [class.text-primary]="block.attrs?.directive === 'if'"
+                      [class.border-primary]="block.attrs?.directive === 'if'"
+                      [class.bg-info-subtle]="block.attrs?.directive === 'elseif'"
+                      [class.text-info]="block.attrs?.directive === 'elseif'"
+                      [class.border-info]="block.attrs?.directive === 'elseif'"
+                      [class.bg-warning-subtle]="block.attrs?.directive === 'else'"
+                      [class.text-warning]="block.attrs?.directive === 'else'"
+                      [class.border-warning]="block.attrs?.directive === 'else'"
+                      [class.bg-secondary-subtle]="block.attrs?.directive === 'end'"
+                      [class.text-secondary]="block.attrs?.directive === 'end'"
+                      [class.border-secondary]="block.attrs?.directive === 'end'"
+                    >
+                      🔀
+                      @switch (block.attrs?.directive) {
+                        @case ("if") {
+                          <span>IF {{ block.attrs?.condition }}</span>
+                        }
+                        @case ("elseif") {
+                          <span>ELSE IF {{ block.attrs?.condition }}</span>
+                        }
+                        @case ("else") {
+                          <span>ELSE</span>
+                        }
+                        @case ("end") {
+                          <span>END</span>
+                        }
+                      }
+                    </span>
+                  </div>
+                } @else if (block.type === "paragraph") {
+                  <p class="mb-2">
+                    @for (inline of block.content; track $index) {
+                      @if (inline.type === "text") {
+                        <span>{{ inline.text }}</span>
+                      } @else if (inline.type === "variablePlaceholder") {
+                        <span
+                          class="badge bg-primary-subtle text-primary border border-primary px-2 py-1 mx-1 rounded user-select-none"
+                          [title]="inline.attrs?.placeholder"
+                        >
+                          {{
+                            inline.attrs?.description ||
+                              inline.attrs?.placeholder
+                          }}
+                        </span>
+                      }
+                    }
+                    @if (!block.content || block.content.length === 0) {
+                      <br />
+                    }
+                  </p>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div
+      class="card-footer bg-white border-top py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3"
+    >
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <span
+          class="small"
+          [class.text-danger]="!isValid()"
+          [class.fw-semibold]="!isValid()"
+          [class.text-muted]="isValid()"
+        >
+          {{
+            "admin.email-templates.editor.char-count"
+              | translate: { count: charCount() }
+          }}
+        </span>
+
+        <span
+          class="text-muted cursor-pointer"
+          [ngbTooltip]="
+            'admin.email-templates.editor.char-count.tooltip' | translate
+          "
+          placement="top"
+          tabindex="0"
+          role="button"
+          aria-label="Character count information"
+        >
+          <i class="fas fa-info-circle"></i>
+        </span>
+
+        @if (isTooShort()) {
+          <span
+            class="badge bg-danger-subtle text-danger border border-danger small ms-2"
+            role="alert"
+            aria-live="assertive"
+          >
+            {{ "admin.email-templates.editor.error.min-length" | translate }}
+          </span>
+        }
+        @if (isTooLong()) {
+          <span
+            class="badge bg-danger-subtle text-danger border border-danger small ms-2"
+            role="alert"
+            aria-live="assertive"
+          >
+            {{ "admin.email-templates.editor.error.max-length" | translate }}
+          </span>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary px-4 d-flex align-items-center gap-2"
+        [disabled]="!isValid() || isDisabled"
+        (click)="onSave()"
+      >
+        <i class="fas fa-save"></i>
+        {{ "admin.email-templates.editor.save" | translate }}
+      </button>
+    </div>
+  </div>
+} @else {
+  <div
+    class="card border-0 shadow-sm h-100 d-flex align-items-center justify-content-center p-5 text-center bg-light"
+  >
+    <div class="empty-state-content max-w-md">
+      <i class="fas fa-envelope-open-text fa-4x text-muted mb-3 opacity-50"></i>
+      <h5 class="fw-semibold text-muted">
+        {{ "admin.email-templates.editor.no-template" | translate }}
+      </h5>
+    </div>
+  </div>
+}

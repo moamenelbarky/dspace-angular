@@ -1,0 +1,121 @@
+<div class="email-template-list card border shadow-sm h-100 d-flex flex-column">
+  <div class="search-box p-3 border-bottom bg-white">
+    <div class="input-group">
+      <span class="input-group-text bg-light border-end-0 text-muted">
+        <i class="fas fa-search"></i>
+      </span>
+      <input
+        type="search"
+        class="form-control border-start-0 ps-0 bg-light"
+        [formControl]="searchControl"
+        [placeholder]="
+          'admin.email-templates.sidebar.search.placeholder' | translate
+        "
+        aria-label="Search email templates"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      @if (searchControl.value) {
+        <button
+          class="btn btn-outline-secondary border-start-0"
+          type="button"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (state.isLoading()) {
+    <div
+      class="p-4 text-center text-muted flex-grow-1 d-flex align-items-center justify-content-center"
+      role="status"
+      aria-live="polite"
+    >
+      <div
+        class="spinner-border spinner-border-sm text-primary me-2"
+        role="status"
+      >
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <span>Loading templates...</span>
+    </div>
+  } @else if (state.templates().length === 0) {
+    @if (state.searchTerm()) {
+      <div
+        class="p-4 text-center text-muted flex-grow-1 d-flex flex-column align-items-center justify-content-center"
+        role="status"
+        aria-live="polite"
+      >
+        <i class="fas fa-search fa-2x text-muted opacity-50 mb-2"></i>
+        <p class="mb-0 small">
+          {{
+            "admin.email-templates.list.empty.search"
+              | translate: { term: state.searchTerm() }
+          }}
+        </p>
+      </div>
+    } @else {
+      <div
+        class="p-4 text-center text-muted flex-grow-1 d-flex flex-column align-items-center justify-content-center"
+        role="status"
+        aria-live="polite"
+      >
+        <i class="fas fa-inbox fa-2x text-muted opacity-50 mb-2"></i>
+        <p class="mb-0 small">
+          {{ "admin.email-templates.list.empty" | translate }}
+        </p>
+      </div>
+    }
+  } @else {
+    <div class="template-list-container flex-grow-1 overflow-auto">
+      <ds-pagination
+        [paginationOptions]="state.paginationOptions()"
+        [collectionSize]="state.totalElements()"
+        [hideGear]="false"
+        [hidePagerWhenSinglePage]="false"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      >
+        <div class="list-group list-group-flush">
+          @for (tmpl of state.templates(); track tmpl.name) {
+            <button
+              type="button"
+              class="list-group-item list-group-item-action py-3 px-3 border-bottom d-flex justify-content-between align-items-center"
+              [class.active]="state.selectedTemplate()?.name === tmpl.name"
+              (click)="onSelectTemplate(tmpl)"
+            >
+              <div class="overflow-hidden me-2">
+                <div
+                  class="fw-semibold text-truncate font-monospace small"
+                  [title]="tmpl.name"
+                >
+                  {{ tmpl.name }}
+                </div>
+                @if (tmpl.subject) {
+                  <small class="text-truncate d-block opacity-75">
+                    {{ tmpl.subject }}
+                  </small>
+                }
+              </div>
+              <span
+                class="badge rounded-pill text-uppercase px-2 text-primary"
+                [class]="state.selectedTemplate()?.name === tmpl.name
+                  ? 'bg-white'
+                  : 'bg-primary-subtle border border-primary'"
+              >
+                {{
+                  tmpl.mimetype === "text/html"
+                    ? ("admin.email-templates.list.mimetype.html" | translate)
+                    : ("admin.email-templates.list.mimetype.text" | translate)
+                }}
+              </span>
+            </button>
+          }
+        </div>
+      </ds-pagination>
+    </div>
+  }
+</div>
